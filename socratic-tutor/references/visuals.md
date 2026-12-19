@@ -34,7 +34,8 @@ resume:
      ```css
      body {
        --paper: var(--background);  --paper-2: var(--card);
-       --ink: var(--foreground);    --ink-2: var(--muted-foreground);
+       --ink: var(--foreground);    --ink-head: var(--foreground);
+       --ink-2: var(--muted-foreground);
        --ink-3: var(--muted-foreground);
        --rule: var(--card-border);  --rule-strong: var(--card-border);
        --accent: var(--primary);
@@ -175,13 +176,14 @@ workspace), keep a copy of the template beside the board as
 :root {
     color-scheme: light dark;
     --paper:       #faf8f3;   /* warm uncoated book paper            */
-    --paper-2:     #f2eee5;   /* code wells, faint figure fields     */
-    --ink:         #1c1b18;   /* body text, headings                 */
+    --paper-2:     #f1ece2;   /* tonal wells: contents, figures, notes */
+    --ink:         #22201d;   /* body text                           */
+    --ink-head:    #163047;   /* Prussian ink: h1–h3, figure titles  */
     --ink-2:       #5c5850;   /* secondary text, captions            */
     --ink-3:       #8c8579;   /* tertiary: empty pips, faint marks   */
-    --rule:        #ddd7cb;   /* hairline rules                      */
-    --rule-strong: #bdb5a6;   /* table heads, progress track         */
-    --accent:      #9e3a28;   /* muted Venetian red — use sparingly  */
+    --rule:        #ddd6c8;   /* hairline rules                      */
+    --rule-strong: #b8afa0;   /* table heads, progress track         */
+    --accent:      #9e3a28;   /* muted Venetian red — rubrics/pips   */
 
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
              Charter, "Bitstream Charter", Georgia, serif;
@@ -192,14 +194,16 @@ workspace), keep a copy of the template beside the board as
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
-      --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
+      --paper: #141311; --paper-2: #1d1b18; --ink: #e2ddd4; --ink-head: #d5e2ee;
+      --ink-2: #a9a297; --ink-3: #78726a; --rule: #302d28; --rule-strong: #4d4840;
+      --accent: #d4876b;
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
-    --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
+    --paper: #141311; --paper-2: #1d1b18; --ink: #e2ddd4; --ink-head: #d5e2ee;
+    --ink-2: #a9a297; --ink-3: #78726a; --rule: #302d28; --rule-strong: #4d4840;
+    --accent: #d4876b;
   }
 :root[data-theme="light"] { color-scheme: light; }
 ```
@@ -207,8 +211,9 @@ workspace), keep a copy of the template beside the board as
 Body type: `clamp(1.0625rem, 0.96rem + 0.36vw, 1.1875rem)` serif at
 `line-height: 1.7`, old-style proportional figures in prose and lining
 tabular figures in tables, kerning and common ligatures on. Headings use the
-same serif at weight 400; hierarchy comes from size, small caps, and space —
-not bold or colour.
+same serif at weight 600 in deep Prussian heading ink (`--ink-head`), pairing
+with Venetian rubric red (`--accent`) on chapter labels and numerals so titles
+separate effortlessly from body prose without loud SaaS colors.
 
 ### Layout rules
 
@@ -217,10 +222,11 @@ not bold or colour.
   **880px** through a named-line CSS grid (`full | wide | text`). Margins are
   `1.25rem` minimum on small screens; wide tables and figures scroll inside
   their own wrapper instead of shrinking type below legibility.
-- Vertical rhythm: sections are separated by a short centred hairline
-  (`hr.break`) and generous space (≈5.5rem), never by boxes.
-- Separation comes only from whitespace, hairline rules (`1px var(--rule)`),
-  and the booktabs rules on tables.
+- Vertical rhythm & segregation: major sections are separated by a full-wide
+  double rule (`hr.break`), openers carry a bottom hairline, and structural
+  blocks (Contents, figure plates, notes/asides, ledger group headers) sit in
+  quiet tinted paper wells (`--paper-2`) bounded top and bottom by hairline
+  rules — clear visual segregation without boxed cards or colored left stripes.
 
 ### Anti-patterns (never ship these)
 
