@@ -106,6 +106,29 @@ environment check fails or is blocked), ask once; never assume local.
   changes once the board exists (keeping the ledger and the exact overall %
   in sync with chat), and at checkpoints — not every turn. Omit
   `current focus` markers on the board since they go stale between updates.
+- **Living page, frozen copies:** before making any visual, ask how long it
+  will stay relevant, and build it in the form that fits:
+  - `course.html` is the **living** artifact: one path, rewritten in place
+    (never `course-v2.html`, never a new page per concept). Every save
+    dates the status line (`<time datetime>`) and adds one line, newest
+    first, to the colophon's **revision log**: what opened or moved, and the
+    overall % on the right. The log is the learner's history of shifts; it
+    obeys the no-spoiler rule (`its check is open in chat` is the most it
+    says about a check). `state.md` stays the source of truth; the board is
+    its readable face and must match it.
+  - Snapshots are **frozen** copies (below). One-off sketches made to answer
+    a single turn are **ephemeral**: draw them as ASCII in chat.
+  - **Promote, don't discard:** if an ephemeral sketch keeps earning its
+    place, set it into the relevant chapter as a proper figure; if its form
+    would serve any course, add its CSS to the template and document it here.
+  - No live data, scheduled refreshes, or stored per-visit state: the board
+    changes only when the learner's evidence changes, and it stays
+    zero-network.
+- **Cite by number:** chapters (`#ch1`), figures (`#fig-1-2`) and sections
+  (`#ledger`, `#colophon`) carry stable ids, and figure numbers are
+  self-links. In chat, point at board items by number and deep link
+  (`course.html#fig-1-2`) instead of re-drawing them. Never renumber a
+  published figure; new ones take the next number.
 - **Snapshots (optional):** at level-ups and phase checkpoints, copy the
   freshly saved `course.html` to `snapshots/NN-<label>.html` next to it
   (`00-start.html`, `01-<subskill-slug>-1.html`, `02-phase-1-complete.html`,
@@ -145,7 +168,8 @@ environment check fails or is blocked), ask once; never assume local.
    - **Worked example** — `<pre><code>` on a faint paper well, followed by a
      sentence on what the trace or output shows.
    - **Note / pitfall** — `<aside class="note">` with a small-caps accent
-     run-in label, indented on both sides. No borders, no fills, no stripes.
+     run-in label, set in a tonal `--paper-2` well bounded top and bottom by
+     hairlines. Never a side stripe.
    - **Further reading** — 1–2 authoritative chapters, RFCs, or official docs
      by real title/section; never fabricate URLs.
    - The locked line, while a check on this chapter is open.
@@ -155,8 +179,9 @@ environment check fails or is blocked), ask once; never assume local.
 7. **Appendix (optional):** reference tables such as a reading map, in the
    smaller ledger style (`table.ledger.small`); strategy labels as small
    caps, never coloured badges.
-8. **Colophon:** a hairline, a sentence on the type and offline build, the
-   update date, and snapshot links.
+8. **Colophon** (`id="colophon"`, listed last in Contents): a heavy rule,
+   a sentence on the type, offline build and living-page status, the update
+   date, the revision log (`ol.plain`, newest first), and snapshot links.
 
 A misconceptions-cleared log, when useful, is one more chapter-like section
 of short paragraphs — never a card wall — and must not leak open checks.
@@ -246,8 +271,8 @@ separate effortlessly from body prose without loud SaaS colors.
 - Colour and type come from page classes so light and dark both work:
   `.t-name` (20px label), `.t-cap` (12px uppercase, tracked), `.t-sub`
   (14px italic secondary), `.t-faint` (13px italic edge label), `.t-num`
-  (accent italic numeral); `.ln` (1.25px secondary stroke), `.ln-ink`
-  (1.4px ink stroke), `.node` / `.node-o` (filled / open dot), `.field`
+  (accent italic numeral); `.ln` (1.3px secondary stroke), `.ln-ink`
+  (1.5px ink stroke), `.node` / `.node-o` (filled / open dot), `.field`
   (paper-2 fill for a quiet region), `.head` (open chevron arrowhead in a
   `<marker markerUnits="userSpaceOnUse">`).
 - Thin strokes, small dots for entities, labels set directly on the page
@@ -256,5 +281,22 @@ separate effortlessly from body prose without loud SaaS colors.
 - Text never smaller than 12px at the 880px design width; compute geometry
   (edge midpoints, arc endpoints, label offsets) rather than eyeballing it,
   and keep ≥ 24px between a label and any line it does not belong to.
-- Caption below in the text measure: small-caps figure number, italic title,
-  one plain sentence on how to read it.
+- Caption below in the text measure: small-caps figure number as a
+  self-link (`<a class="fig-no sc" href="#fig-1-1">`, with `id="fig-1-1"` on
+  the `<figure>`), italic title, one plain sentence on how to read it.
+
+## 5. Look before you report
+
+Never report a save from the source alone. Render the page and look at it:
+
+- **Three renders:** light at desktop width, dark (`Theme: dark` or the OS
+  setting), and a **390px** phone width. With headless Chrome, for example:
+  `chrome --headless=new --hide-scrollbars --window-size=390,2600
+  --screenshot=m.png file:///…/course.html` (add `--force-dark-mode` for
+  dark), then open each PNG.
+- **Check:** headings read clearly above body text; the double rules and
+  tonal wells separate sections; no SVG label is clipped or collides with a
+  line; at 390px, nothing scrolls sideways except inside a figure plate or
+  ledger wrapper; dark mode has no light-only fills.
+- Fix what you see and render again, then run the no-spoiler pass (§2) on
+  the final file. Only then give the learner the link.

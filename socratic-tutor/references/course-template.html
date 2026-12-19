@@ -8,7 +8,7 @@
 <title>TOPIC — Course Companion</title>
 <!--
   ════════════════════════════════════════════════════════════════════════
-  socratic-tutor · course board · editorial book template (v5)
+  socratic-tutor · course board · editorial book template (v6)
   ════════════════════════════════════════════════════════════════════════
   A self-contained, offline course page set like a printed monograph.
   Copy this file to course.html and replace the UPPERCASE placeholders.
@@ -26,6 +26,12 @@
     link hover. Never for body text or large fills.
   · No spoilers: a concept under an open check shows only the quiet
     .locked line; never its answer, target diagram, or a renamed clone.
+  · Living page: one path, rewritten in place (never course-v2.html).
+    Every save dates the status line and adds one revision-log line
+    (newest first); snapshots/ hold the frozen copies.
+  · Stable anchors: chapters #ch1…, figures #fig-1-1…, sections by
+    slug. Never renumber a published figure; chat cites "Figure 1.2"
+    and links course.html#fig-1-2.
 
   ANATOMY (keep this order)
     runhead     · title + text-only theme switch
@@ -37,7 +43,8 @@
                   example, note/pitfall, further reading, open-check line
     to come     · locked chapters + lab log as quiet hairline lists
     appendix    · optional reference tables
-    colophon    · type note, update date, snapshot links (snapshots/NN-*.html)
+    colophon    · type note, update date, revision log (newest first),
+                  snapshot links (snapshots/NN-*.html)
 -->
 <style>
   /* ── Tokens ─────────────────────────────────────────────────────────
@@ -131,6 +138,10 @@
     tab-size: 4;
   }
   pre code { padding: 0; background: none; font-size: 1em; }
+  /* Deep links from chat land with breathing room; the target gets a
+     quiet accent hairline on top — never a flash or a fill.          */
+  [id] { scroll-margin-top: 1.5rem; }
+  .fig:target .art, .note:target, h3:target { border-top-color: var(--accent); }
   .visually-hidden {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
@@ -276,7 +287,8 @@
     max-width: var(--measure); margin: 1.05rem auto 0;
     font-size: 0.86em; line-height: 1.55; color: var(--ink-2);
   }
-  .fig figcaption .fig-no { color: var(--ink-head); font-weight: 600; margin-right: 0.45em; }
+  .fig figcaption .fig-no { color: var(--ink-head); font-weight: 600; margin-right: 0.45em; text-decoration: none; }
+  .fig figcaption a.fig-no:hover { color: var(--accent); }
   .fig figcaption i { color: var(--ink-2); }
 
   /* SVG vocabulary — thin editorial strokes, book type, quiet fills */
@@ -333,6 +345,11 @@
     border-top: 1.5px solid var(--ink-head); border-bottom: 1.5px solid var(--ink-head);
   }
   .ledger caption { caption-side: bottom; text-align: left; padding-top: 0.85rem; font-size: 0.82rem; color: var(--ink-2); font-style: italic; }
+  /* On phones the table scrolls inside its wrapper; pin the caption to the
+     visible width so it wraps on screen instead of running off it.     */
+  @media (max-width: 640px) {
+    .ledger caption { position: sticky; left: 0; width: calc(100vw - 2.5rem); }
+  }
   .ledger th, .ledger td { text-align: left; vertical-align: baseline; padding: 0.7rem 0.95rem 0.7rem 0.55rem; }
   .ledger th:first-child, .ledger td:first-child { padding-left: 0.4rem; }
   .ledger th:last-child, .ledger td:last-child { padding-right: 0.4rem; }
@@ -405,6 +422,8 @@
   .colophon { margin-top: 5rem; padding-top: 1.4rem; border-top: 1.5px solid var(--ink-head); font-size: 0.86rem; line-height: 1.65; color: var(--ink-2); }
   .colophon h2 { font-size: 0.86rem; font-weight: 600; margin: 0 0 0.5rem; color: var(--ink-head); }
   .colophon p { margin-bottom: 0.7em; }
+  .colophon .plain { margin: 0.35rem 0 1.2rem; }
+  .colophon .plain .k { color: var(--ink-2); font-size: inherit; }
 
   @media print {
     :root { --paper: #fff; }
@@ -431,7 +450,7 @@
     <h1>TOPIC</h1>
     <p class="byline">after SOURCE, by AUTHOR</p>
     <p class="standfirst">One or two sentences on what this page is. Each chapter opens here once it has been taught in chat; nothing is hidden behind a click.</p>
-    <p class="status"><span class="sc">Phase</span> <b>1 · Foundations</b>, target <b class="num">2/5</b> &ensp;·&ensp; <span class="sc">Overall mastery</span> <b class="num">20%</b> &ensp;·&ensp; <span class="sc">Updated</span> <b>DD Month YYYY</b></p>
+    <p class="status"><span class="sc">Phase</span> <b>1 · Foundations</b>, target <b class="num">2/5</b> &ensp;·&ensp; <span class="sc">Overall mastery</span> <b class="num">20%</b> &ensp;·&ensp; <span class="sc">Updated</span> <b><time datetime="YYYY-MM-DD">DD Month YYYY</time></b></p>
     <div class="progress" role="progressbar" aria-label="Overall mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-valuetext="20 percent; Phase 1 target is 40 percent">
       <span class="track"></span>
       <span class="fill" style="width:20%"></span>
@@ -447,6 +466,7 @@
       <li><span class="no">1</span><a href="#ch1">CHAPTER ONE TITLE</a><span class="pg sc">open</span></li>
       <li><span class="no">2</span><a href="#ahead">Chapters to come</a><span class="pg sc">locked</span></li>
       <li><span class="no">A</span><a href="#appendix">Appendix</a><span class="pg sc">reference</span></li>
+      <li><span class="no">¶</span><a href="#colophon">Colophon &amp; revision log</a><span class="pg sc">updated DD Mon</span></li>
     </ol>
   </nav>
 
@@ -498,12 +518,13 @@
          text: .t-name (20px label) .t-cap (UPPERCASE 12px, tracked)
                .t-sub (14px italic, secondary) .t-faint (13px italic edge label)
                .t-num (accent italic numeral)
-         marks: .ln (1.25px secondary stroke) .ln-ink (1.4px ink stroke)
+         marks: .ln (1.3px secondary stroke) .ln-ink (1.5px ink stroke)
                 .node (filled dot) .node-o (open dot) .field (paper-2 fill)
                 .head (arrowhead chevron inside a <marker>)
        No boxes around every label, no rounded flowchart pills, no drop
-       shadows. Give each figure unique marker/title ids. -->
-  <figure class="fig wide" aria-labelledby="fig11-cap">
+       shadows. Give each figure unique marker/title ids, an id of
+       fig-<chapter>-<n>, and make its caption number a self-link. -->
+  <figure class="fig wide" id="fig-1-1" aria-labelledby="fig11-cap">
     <div class="art">
         <svg viewBox="0 0 880 210" role="img" aria-labelledby="tpl-fig-title tpl-fig-desc">
           <title id="tpl-fig-title">FIGURE TITLE</title>
@@ -531,7 +552,7 @@
           <text class="t-faint" x="305" y="88" text-anchor="middle">edge label, italic</text>
         </svg>
     </div>
-    <figcaption id="fig11-cap"><span class="fig-no sc">Figure 1.1</span><i>Short italic title.</i> One plain sentence on how to read the figure.</figcaption>
+    <figcaption id="fig11-cap"><a class="fig-no sc" href="#fig-1-1">Figure 1.1</a><i>Short italic title.</i> One plain sentence on how to read the figure.</figcaption>
   </figure>
 
   <!-- WORKED EXAMPLE — concrete, and never a renamed clone of an open check. -->
@@ -541,8 +562,8 @@
 result = transform(input)</code></pre>
   <p>What the trace or output shows, in a sentence or two.</p>
 
-  <!-- NOTE / PITFALL — indented aside with a small-caps run-in label.
-       No border, no background, no stripe. -->
+  <!-- NOTE / PITFALL — tonal paper well bounded top and bottom by
+       hairlines, small-caps accent run-in label. Never a side stripe. -->
   <aside class="note" aria-label="Pitfall">
     <p><span class="note-label sc">Pitfall</span>State the trap plainly, then the idiomatic pattern that avoids it.</p>
   </aside>
@@ -581,10 +602,19 @@ result = transform(input)</code></pre>
   </div>
 
   <!-- ═══ COLOPHON ═══ Snapshots: copy course.html to snapshots/NN-label.html
-       at level-ups and checkpoints, and list each one here. -->
-  <footer class="colophon">
+       at level-ups and checkpoints, and list each one here.
+       Revision log: one dated line per save, newest first, naming what
+       opened or moved (chapter set, level change, lab logged) and the
+       overall % on the right. Never name a check's answer or its gulf,
+       fix, or concept — "check open in chat" is the most it says. -->
+  <footer class="colophon" id="colophon">
     <h2 class="sc">Colophon</h2>
-    <p>Set in Iowan Old Style, falling back to Palatino, Charter or Georgia. Figures are drawn as inline SVG; the page loads nothing from the network and reads the same offline. Notes for an idea appear only after its check in chat. Updated DD Month YYYY.</p>
+    <p>Set in Iowan Old Style, falling back to Palatino, Charter or Georgia. Figures are drawn as inline SVG; the page loads nothing from the network and reads the same offline. Notes for an idea appear only after its check in chat. This is a living page: it is rewritten in place at the same path, and the snapshots below are frozen copies. Updated DD Month YYYY.</p>
+    <p class="sc">Revision log</p>
+    <ol class="plain" aria-label="Revision log, newest first">
+      <li><span class="k num">DD Mon YYYY</span><span>What opened or moved on this save, in one line.</span><span class="r">overall N%</span></li>
+      <li><span class="k num">DD Mon YYYY</span><span>Course opened: skill ledger set, chapter one taught; its check is open in chat.</span><span class="r">overall 0%</span></li>
+    </ol>
     <p><span class="sc">Snapshots</span>&ensp;<a href="snapshots/00-start.html">00 · Start of the course</a>, DD Month YYYY</p>
   </footer>
 
