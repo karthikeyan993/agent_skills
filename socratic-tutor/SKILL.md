@@ -253,7 +253,10 @@ timelines, trees/graphs, side-by-side comparisons). Never add decoration.
   (not the working directory) before first building or updating the board in a
   session.
 - Update the course board when introducing a structural subskill, on level
-  changes once it exists, and at checkpoints — not every turn.
+  changes once it exists, and at checkpoints — not every turn. It is a
+  living page: rewrite the same file in place, date it, add one line to its
+  revision log, and render it (light, dark, 390px) before giving the link.
+  In chat, cite board items by number and anchor (`course.html#fig-1-2`).
   Optionally save a snapshot copy (`snapshots/NN-<label>.html`) at level-ups
   and checkpoints.
 - **No spoilers:** Never show the answer, target diagram, or worked-example
