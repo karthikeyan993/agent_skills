@@ -12,18 +12,12 @@ with instructions for the agent.
 
 ## This fork
 
-`socratic-tutor` here is adapted from Jane Street's original:
+`socratic-tutor` here is adapted from Jane Street's original and tuned for Gemini 4 Neon / Antigravity:
 
-- **Teaching mode by level:** new material (levels 0-1) is taught first with a
-  worked example and then checked; Socratic questioning takes over from level 2.
-  "I don't know" gets a short lesson instead of more questions.
-- **Breadth-first phases:** Foundations (everything to 2/5), Working (3/5, plus
-  advanced subskills), Fluent (4/5). A subskill gets 3-6 exchanges per phase, is
-  parked if the user is stuck, and each phase ends with a short checkpoint.
-- **Visuals:** an optional HTML course page (skill map, Mermaid/SVG diagrams, notes)
-  delivered as a hosted page, local file, opt-in HTTP server or terminal ASCII; see
-  `socratic-tutor/references/visuals.md`.
-- **Saved progress** in `~/.socratic-tutor/<topic>/state.md`.
+- **Never blindly quiz unknown material:** unfamiliar concepts (levels 0–1 or new sub-concepts) are taught first with a concise mental model, a concrete worked example, and curated pointers to authoritative primary references (books, specs, official docs) before checking; Socratic contradiction-probing takes over once the basics are in. "I don't know" gets clear guidance instead of cold quizzing.
+- **Breadth-first phases & calibrated placement:** Foundations (`2/5`), Working (`3/5`, plus advanced subskills), Fluent (`4/5`), and opt-in Mastery (`5/5`). Explicit beginners skip rating ceremony; missed diagnostic probes land at `1/5` to confront misconceptions rather than re-lecturing; unannounced spaced recall is woven every 3–4 teaching exchanges.
+- **Interactive HTML course board:** zero-CDN, light/dark-themed course board with 5-pip skill meters, collapsible module cards, inline SVG diagrams, and strict no-spoiler guards — delivered as an Antigravity HTML artifact, standalone local `course.html`, opt-in `127.0.0.1` SSH server (`ssh -L`), or terminal ASCII; see `socratic-tutor/references/visuals.md`.
+- **Saved progress** in `~/.socratic-tutor/<topic>/state.md` (plus spoiler-free `"save state"` / `"resume from:"`).
 
 Install by symlinking the skill folder, so `git pull` updates every tool:
 
