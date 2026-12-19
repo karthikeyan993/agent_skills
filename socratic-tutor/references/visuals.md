@@ -1,6 +1,12 @@
-# Visuals: Interactive HTML Course Board
+# Visuals: The Editorial Course Board
 
 Read this before first building or updating the course board in a session.
+
+The course board is a single page the learner reads like a book: a calm
+serif column, hairline rules, hand-drawn inline SVG figures, and every
+unlocked idea lying open on the page. It is a reading companion, not a
+dashboard. The reusable starting point is
+[course-template.html](course-template.html) in this directory.
 
 ## 1. Delivery mode (decide once, record in `state.md`)
 
@@ -20,13 +26,21 @@ resume:
      jsDelivr/Mermaid) are blocked by CSP; only the allowlisted Tailwind script
      is permitted:
      `<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>`.
-     Style surfaces and text with Antigravity semantic variables
-     (`bg-[var(--background)]`, `bg-[var(--card)]`,
-     `border-[var(--card-border)]`, `text-[var(--foreground)]`,
-     `text-[var(--muted-foreground)]`, `text-[var(--primary)]`,
-     `var(--success)`, `var(--warning)`, `var(--error)`, `var(--chart-1)`..`6`).
-     Never declare local color overrides on `:root` inside an Antigravity
-     artifact.
+     The editorial template needs no script at all. Never declare local color
+     overrides on `:root` inside an Antigravity artifact: delete the
+     template's `:root` color tokens, both dark-mode blocks, and the theme
+     button, and point the same token names at the host's semantic variables
+     so the host controls light and dark:
+     ```css
+     body {
+       --paper: var(--background);  --paper-2: var(--card);
+       --ink: var(--foreground);    --ink-2: var(--muted-foreground);
+       --ink-3: var(--muted-foreground);
+       --rule: var(--card-border);  --rule-strong: var(--card-border);
+       --accent: var(--primary);
+     }
+     ```
+     Keep the font, measure, and layout tokens as they are.
    - On updates, overwrite the same artifact file rather than spawning copies.
    - Because conversation artifacts do not outlive the conversation, **also**
      save a self-contained copy (Template B below) to
@@ -35,7 +49,7 @@ resume:
 2. **Local standalone file (`file://`):**
    - If the user sits at the machine you run on, write a 100% self-contained
      `~/.socratic-tutor/<topic-slug>/course.html` (Template B below — zero
-     external CDN scripts so it works offline and under strict CSP) and give
+     external requests, so it works offline and under strict CSP) and give
      its `file://` link. They refresh one browser tab after updates.
 3. **Remote machine, opt-in local HTTP server:**
    - If the user reaches this machine over SSH, a web terminal, a container, or
@@ -58,252 +72,183 @@ resume:
 If you cannot tell whether the user is local or remote (including if an
 environment check fails or is blocked), ask once; never assume local.
 
-## 2. Visual craft & strict no-spoiler rules
+## 2. Craft, no-spoiler rules, and update cadence
 
-- **Zero external diagram CDNs:** Draw structural visuals as clean **inline
-  SVG** (`<svg viewBox="0 0 720 ...">` with `width="100%"`, legible text
-  `>= 12px`, generous padding, crisp arrows/boxes, and theme-aware colors via
-  `currentColor` / CSS custom properties). Inline SVG renders identically in
-  Antigravity artifacts, offline `file://` tabs, and SSH tunnels with zero
-  network failures.
+- **Zero external requests:** no `<script src>`, no webfonts, no diagram
+  CDNs (Mermaid, Pele, and the like). Use local system fonts and draw every
+  figure as **inline SVG**. The page then renders identically in Antigravity
+  artifacts, offline `file://` tabs, and SSH tunnels. JavaScript is optional
+  progressive enhancement only (the theme switch); the page must read fully
+  with scripts off.
+- **Gaze and read — nothing hidden:** every unlocked module lies fully open:
+  prose, figures, worked examples, notes, and reading pointers. No
+  `<details>`/`<summary>`, tabs, accordions, carousels, modals, "expand"
+  buttons, or zoom/pan toolbars. Browser Find-in-Page must reach everything.
 - **Match visual form to concept:**
   - Memory layouts, stack/heap pointers, ownership/borrow lifespans, commit
     DAGs, agent loops, state machines, sequence timelines -> inline SVG
-    (keep to <= 8 primary nodes per diagram; split complex flows into steps).
-  - Attribute/trade-off comparisons (e.g., isolation levels, `PUT` vs `POST`,
-    Rust smart pointers) -> semantic HTML `<table>`.
+    figure (keep to <= 8 primary nodes; split complex flows into steps).
+  - Attribute/trade-off comparisons (isolation levels, `PUT` vs `POST`,
+    Rust smart pointers) -> a booktabs `<table class="ledger">`.
+  - Three to four parallel ideas of equal weight -> the hairline-divided
+    `.columns` reading grid.
 - **No spoilers (mandatory check before every save):**
-  - Inspect every heading, diagram label, code example, and pitfall note for
-    anything that answers the open question in chat.
-  - For a concept currently being checked, render a locked placeholder card
-    (`"Active check in chat — notes unlock after you try it"`) and fill it in
-    only after the learner answers.
-  - Never reuse the check question with renamed variables as a worked example.
-- **Update cadence:** Update when introducing a structural subskill, on level
-  changes once the board exists (keeping the skill map and exact overall % in
-  sync with chat), and at checkpoints — not every turn. Omit `current focus`
-  markers on the board since they go stale between updates.
+  - Inspect every heading, figure label, caption, code example, and note for
+    anything that answers — or narrows — the open question in chat.
+  - For a concept currently being checked, show only the quiet locked line
+    (`<p class="locked">A check on this chapter is open in chat. Notes from it
+    will be set here once you have answered.</p>`) and add its notes only
+    after the learner answers.
+  - Never reuse the check question with renamed variables as a worked example,
+    and never set a figure whose labels map the check's scenario.
+- **Update cadence:** update when introducing a structural subskill, on level
+  changes once the board exists (keeping the ledger and the exact overall %
+  in sync with chat), and at checkpoints — not every turn. Omit
+  `current focus` markers on the board since they go stale between updates.
+- **Snapshots (optional):** at level-ups and phase checkpoints, copy the
+  freshly saved `course.html` to `snapshots/NN-<label>.html` next to it
+  (`00-start.html`, `01-<subskill-slug>-1.html`, `02-phase-1-complete.html`,
+  …) and list each snapshot in the colophon. Inside a snapshot, point its own
+  link at itself (`00-start.html`), and in a mirror that lives elsewhere use
+  an absolute `file://` path so the link still resolves. Snapshots are never
+  edited after they are written.
 
-## 3. Course board anatomy
+## 3. Course board anatomy (open-flat, in this order)
 
-Include these four clean sections:
-1. **Header bar:** Topic title, Phase pill (`Phase 1 · Foundations · target 2/5`),
-   Target level, Updated date, and a crisp **Overall Mastery** progress bar +
-   exact percentage matching chat.
-2. **Skill map board:** Semantic responsive `<table>` (wrapped in
-   `<div tabindex="0" role="region" aria-label="Skill map" class="table-wrap">`)
-   with 5-pip segmented mastery indicators (`0/5`–`5/5`), status badges
-   (`target met`, `in progress`, `parked`, `untested`, `Phase 2`), and brief
-   blocker/watch-out notes (for resolved misconceptions or parked blockers
-   only).
-3. **Subskill reference modules:** Non-exclusive native `<details>` cards with
-   an accessible **Expand all / Collapse all** toggle (so multiple modules can
-   stay open for comparison and browser Find-in-Page searches inside them;
-   **do not** put `<h2>`/`<h3>` inside `<summary>`). Each unlocked module
-   contains:
-   - **Mental model** (2-4 crisp sentences)
-   - **Inline SVG diagram** (when structural)
-   - **Worked example** (`<pre><code>` + trace/output)
-   - **Idiomatic pattern & pitfall** callout
-   - **Further reading** (1-2 authoritative book chapters, RFCs, or official
-     docs by real title/section; never fabricate URLs)
-4. **Misconceptions cleared / review radar (optional):** Concise log of
-   misconceptions already confronted and resolved, without leaking open checks.
+1. **Running head:** one quiet small-caps line (topic) with a text-only theme
+   switch (`Theme: auto → light → dark`) on the right; a hairline below.
+2. **Masthead:** small-caps kicker, the topic title set large in the serif, an
+   italic byline (source and authors when following a book), a one-to-two
+   sentence standfirst, then a single status line
+   (`Phase 1 · Foundations, target 2/5 · Overall mastery 20% · Updated …`)
+   and a **hairline progress bar**: a 1px track, a 2px accent fill at the
+   exact overall %, and a small tick at the phase target (Phase 1 = 40%,
+   Phase 2 = 60%, Phase 3 = 80%). No stat cards.
+3. **Contents:** a short typeset list — numeral in accent italic, title, and a
+   quiet small-caps note on the right (`open`, `locked`, …).
+4. **Skill ledger:** one booktabs table (heavy top and bottom rules, hairline
+   rows, small-caps column heads, rowgroup headings for `Phase 1` and
+   `Joining in Phase 2`). Columns: index, subskill, source chapters, five
+   small round pips plus `n/5`, and status in plain italic text (`target
+   met`, `in progress`, `parked: <blocker>`, `untested`, `joins in
+   Phase 2`). Earned pips are filled accent; phase-target pips get a darker
+   ring; Phase 2 rows use dotted rings. Wrap it in
+   `<div class="ledger-wrap wide" tabindex="0" role="region" aria-labelledby="…">`.
+5. **One chapter per unlocked subskill**, laid open:
+   - Opener: small-caps accent label (`Chapter one`), serif `<h2>`, italic
+     subtitle naming the source section.
+   - **Mental model** (2–4 sentences, ≲150 words of prose), opening with a
+     small-caps run-in (`<span class="lead-in">`).
+   - **Figure** — a wide inline SVG with an italic caption below
+     (`Figure 1.1` in small caps). No figure toolbars.
+   - **Worked example** — `<pre><code>` on a faint paper well, followed by a
+     sentence on what the trace or output shows.
+   - **Note / pitfall** — `<aside class="note">` with a small-caps accent
+     run-in label, indented on both sides. No borders, no fills, no stripes.
+   - **Further reading** — 1–2 authoritative chapters, RFCs, or official docs
+     by real title/section; never fabricate URLs.
+   - The locked line, while a check on this chapter is open.
+6. **Chapters to come & lab log:** a quiet hairline list of locked chapters
+   (title and source only — no previews of upcoming answers) and, when the
+   course has labs, one line per lab whose findings will be logged here.
+7. **Appendix (optional):** reference tables such as a reading map, in the
+   smaller ledger style (`table.ledger.small`); strategy labels as small
+   caps, never coloured badges.
+8. **Colophon:** a hairline, a sentence on the type and offline build, the
+   update date, and snapshot links.
 
-## 4. Template B: Self-contained standalone `course.html` (offline / `file://` / SSH)
+A misconceptions-cleared log, when useful, is one more chapter-like section
+of short paragraphs — never a card wall — and must not leak open checks.
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>TOPIC — Course Board</title>
-<style>
-  :root {
+## 4. Template B: the editorial book template (offline / `file://` / SSH)
+
+Start every standalone board from
+[course-template.html](course-template.html): copy it to `course.html`,
+replace the UPPERCASE placeholders, and delete the sample rows and sections
+you do not need. When a course lives inside a project (for example a book
+workspace), keep a copy of the template beside the board as
+`template.html` so future rebuilds start from the same source.
+
+### Design tokens (exact values used by the template)
+
+```css
+:root {
     color-scheme: light dark;
-    --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
-    --border: #e2e8f0; --text: #0f172a; --muted: #475569;
-    --accent: #2563eb; --accent-soft: #dbeafe;
-    --ok: #15803d; --ok-soft: #dcfce7;
-    --warn: #b45309; --warn-soft: #fef3c7;
-    --code-bg: #0f172a; --code-text: #e2e8f0;
+    --paper:       #faf8f3;   /* warm uncoated book paper            */
+    --paper-2:     #f2eee5;   /* code wells, faint figure fields     */
+    --ink:         #1c1b18;   /* body text, headings                 */
+    --ink-2:       #5c5850;   /* secondary text, captions            */
+    --ink-3:       #8c8579;   /* tertiary: empty pips, faint marks   */
+    --rule:        #ddd7cb;   /* hairline rules                      */
+    --rule-strong: #bdb5a6;   /* table heads, progress track         */
+    --accent:      #9e3a28;   /* muted Venetian red — use sparingly  */
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+             Charter, "Bitstream Charter", Georgia, serif;
+    --mono:  ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 66ch;          /* prose column                        */
+    --wide:    880px;         /* figures, ledgers, gulf grid         */
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
-      --border: #273549; --text: #f1f5f9; --muted: #94a3b8;
-      --accent: #60a5fa; --accent-soft: #1e3a5f;
-      --ok: #4ade80; --ok-soft: #14532d;
-      --warn: #fbbf24; --warn-soft: #451a03;
-      --code-bg: #020617; --code-text: #e2e8f0;
+    :root:not([data-theme="light"]) {
+      --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
+      --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
     }
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.6 system-ui, -apple-system, sans-serif;
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
+    --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
   }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem;
-  }
-  .hero { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
-  .hero h1 { margin: 0 0 .25rem; font-size: 1.5rem; letter-spacing: -0.02em; }
-  .meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; color: var(--muted); font-size: .875rem; }
-  .pill {
-    display: inline-block; padding: .15rem .6rem; border-radius: 999px;
-    font-size: .78rem; font-weight: 600; background: var(--surface-alt); color: var(--muted);
-  }
-  .pill.accent { background: var(--accent-soft); color: var(--accent); }
-  .pill.ok { background: var(--ok-soft); color: var(--ok); }
-  .pill.warn { background: var(--warn-soft); color: var(--warn); }
-  .meter-box { min-width: 200px; }
-  .meter-row { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .3rem; }
-  .bar { height: .6rem; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
-  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-  .sec-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 .75rem; gap: .75rem; }
-  .btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    border-radius: 8px; padding: .3rem .7rem; font: 600 .8rem/1.2 system-ui, sans-serif; cursor: pointer;
-  }
-  .btn:hover { background: var(--surface-alt); }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-  .pips { display: inline-flex; gap: 4px; vertical-align: middle; }
-  .pip { width: 18px; height: 8px; border-radius: 3px; background: var(--surface-alt); border: 1px solid var(--border); }
-  .pip.on { background: var(--accent); border-color: var(--accent); }
-  .pip.done { background: var(--ok); border-color: var(--ok); }
-  details.mod {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; margin-bottom: .9rem; overflow: hidden;
-  }
-  details.mod > summary {
-    padding: .95rem 1.2rem; cursor: pointer; font-weight: 600;
-    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
-    list-style: none;
-  }
-  details.mod > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
-  details.mod[open] > summary::before { transform: rotate(90deg); }
-  .mod-body { padding: 0 1.2rem 1.2rem; border-top: 1px solid var(--border); }
-  .mod-body > *:first-child { margin-top: 1rem; }
-  .diagram {
-    background: var(--surface-alt); border: 1px solid var(--border);
-    border-radius: 8px; padding: .9rem; margin: .9rem 0; overflow-x: auto;
-  }
-  .diagram svg { display: block; width: 100%; height: auto; max-width: 720px; margin: 0 auto; }
-  pre {
-    background: var(--code-bg); color: var(--code-text);
-    padding: .85rem 1rem; border-radius: 8px; overflow-x: auto;
-    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-  .callout {
-    border-left: 3px solid var(--accent); background: var(--surface-alt);
-    padding: .7rem .9rem; border-radius: 0 8px 8px 0; margin: .9rem 0;
-  }
-  .callout.warn { border-left-color: var(--warn); }
-  .locked { color: var(--muted); font-style: italic; padding: .5rem 0; margin: 0; }
-  .refs { font-size: .88rem; color: var(--muted); margin-top: .8rem; }
-  .refs strong { color: var(--text); }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="card hero">
-    <div>
-      <h1>TOPIC</h1>
-      <div class="meta">
-        <span class="pill accent">Phase 1 · Foundations (target 2/5)</span>
-        <span>Target: 4/5</span>
-        <span>Updated YYYY-MM-DD</span>
-      </div>
-    </div>
-    <div class="meter-box">
-      <div class="meter-row"><span>Overall mastery</span><strong>20%</strong></div>
-      <div class="bar"><span style="width:20%"></span></div>
-    </div>
-  </header>
-
-  <section class="card" aria-labelledby="map-heading">
-    <h2 id="map-heading" style="margin:0 0 .75rem; font-size:1.05rem;">Skill Map</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="map-heading">
-      <table>
-        <thead>
-          <tr><th>Subskill</th><th>Mastery</th><th>Level</th><th>Status</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Subskill A</strong></td>
-            <td><span class="pips" aria-hidden="true"><i class="pip done"></i><i class="pip done"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></td>
-            <td>2/5</td>
-            <td><span class="pill ok">target met</span></td>
-            <td>Recall confirmed</td>
-          </tr>
-          <tr>
-            <td><strong>Subskill B</strong></td>
-            <td><span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></td>
-            <td>1/5</td>
-            <td><span class="pill accent">in progress</span></td>
-            <td>—</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="modules" aria-labelledby="mods-heading">
-    <div class="sec-bar">
-      <h2 id="mods-heading" style="margin:0; font-size:1.05rem;">Course Modules</h2>
-      <button id="toggle-mods" type="button" class="btn" aria-expanded="false">Expand all</button>
-    </div>
-    <details class="mod" open>
-      <summary><span>Subskill A</span><span class="pill ok">2/5</span></summary>
-      <div class="mod-body">
-        <p>Concise 2-3 sentence mental model.</p>
-        <div class="diagram">
-          <svg viewBox="0 0 640 120" role="img" aria-label="Diagram description">
-            <rect x="20" y="30" width="160" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <text x="100" y="63" text-anchor="middle" fill="currentColor" font-size="13" font-family="system-ui,sans-serif">Step 1</text>
-            <line x1="180" y1="58" x2="235" y2="58" stroke="currentColor" stroke-width="1.5"/>
-            <polygon points="235,53 245,58 235,63" fill="currentColor"/>
-            <rect x="245" y="30" width="160" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <text x="325" y="63" text-anchor="middle" fill="currentColor" font-size="13" font-family="system-ui,sans-serif">Step 2</text>
-          </svg>
-        </div>
-        <pre><code>// Concrete worked example (distinct from check question)</code></pre>
-        <div class="callout warn"><strong>Pitfall &amp; idiomatic pattern:</strong> State the trap and the clean fix.</div>
-        <div class="refs"><strong>Further reading:</strong> Authoritative Book / Official Docs, Section X.</div>
-      </div>
-    </details>
-
-    <details class="mod">
-      <summary><span>Subskill B</span><span class="pill">1/5</span></summary>
-      <div class="mod-body">
-        <p class="locked">Active check in chat — notes and diagram unlock after you try it.</p>
-      </div>
-    </details>
-  </section>
-</div>
-<script>
-  const btn = document.getElementById('toggle-mods');
-  const mods = () => [...document.querySelectorAll('#modules > details.mod')];
-  const sync = () => {
-    const allOpen = mods().every(d => d.open);
-    btn.setAttribute('aria-expanded', String(allOpen));
-    btn.textContent = allOpen ? 'Collapse all' : 'Expand all';
-  };
-  btn.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') !== 'true';
-    mods().forEach(d => { d.open = open; });
-    sync();
-  });
-  document.getElementById('modules').addEventListener('toggle', sync, true);
-  sync();
-</script>
-</body>
-</html>
+:root[data-theme="light"] { color-scheme: light; }
 ```
+
+Body type: `clamp(1.0625rem, 0.96rem + 0.36vw, 1.1875rem)` serif at
+`line-height: 1.7`, old-style proportional figures in prose and lining
+tabular figures in tables, kerning and common ligatures on. Headings use the
+same serif at weight 400; hierarchy comes from size, small caps, and space —
+not bold or colour.
+
+### Layout rules
+
+- One centred column at a **66ch** measure; `.wide` elements (figures, the
+  ledger, the gulf-style reading grid, appendix tables) break out to
+  **880px** through a named-line CSS grid (`full | wide | text`). Margins are
+  `1.25rem` minimum on small screens; wide tables and figures scroll inside
+  their own wrapper instead of shrinking type below legibility.
+- Vertical rhythm: sections are separated by a short centred hairline
+  (`hr.break`) and generous space (≈5.5rem), never by boxes.
+- Separation comes only from whitespace, hairline rules (`1px var(--rule)`),
+  and the booktabs rules on tables.
+
+### Anti-patterns (never ship these)
+
+- Coloured left-border callout stripes (`border-left: 3px solid …` on boxes).
+- Gradient bars or fills (`linear-gradient`), glow, or box shadows.
+- KPI stat cards (rows of boxes with big numbers).
+- Pills and badges (rounded coloured labels on rows or headings).
+- Card-inside-card borders, rounded panels, dotted blueprint grids.
+- Click-to-reveal anything for unlocked content (see §2).
+- Figure toolbars (`FIG 1.1` pills, zoom `− 100% +`, Reset, Expand).
+- Sans-serif UI type for prose; more than one accent hue.
+
+### Inline SVG figures (Tufte-style)
+
+- `viewBox="0 0 880 H"`, `width` 100%, `role="img"` with `<title>` and
+  `<desc>`; give every `id` (titles, markers) a figure-specific prefix.
+- Colour and type come from page classes so light and dark both work:
+  `.t-name` (20px label), `.t-cap` (12px uppercase, tracked), `.t-sub`
+  (14px italic secondary), `.t-faint` (13px italic edge label), `.t-num`
+  (accent italic numeral); `.ln` (1.25px secondary stroke), `.ln-ink`
+  (1.4px ink stroke), `.node` / `.node-o` (filled / open dot), `.field`
+  (paper-2 fill for a quiet region), `.head` (open chevron arrowhead in a
+  `<marker markerUnits="userSpaceOnUse">`).
+- Thin strokes, small dots for entities, labels set directly on the page
+  with breathing room — no rounded flowchart boxes around every label, no
+  heavy arrows, at most one quiet `.field` fill per figure.
+- Text never smaller than 12px at the 880px design width; compute geometry
+  (edge midpoints, arc endpoints, label offsets) rather than eyeballing it,
+  and keep ≥ 24px between a label and any line it does not belong to.
+- Caption below in the text measure: small-caps figure number, italic title,
+  one plain sentence on how to read it.

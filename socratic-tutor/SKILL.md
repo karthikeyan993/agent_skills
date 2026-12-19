@@ -246,12 +246,16 @@ timelines, trees/graphs, side-by-side comparisons). Never add decoration.
 
 - Small sketches go inline as ASCII.
 - Bigger visuals and the live course board go in `course.html` (and, when
-  running inside an interactive artifact viewer, as an HTML artifact). Read
+  running inside an interactive artifact viewer, as an HTML artifact): an
+  open, book-like page where every unlocked note lies visible, built from
+  [references/course-template.html](references/course-template.html). Read
   [references/visuals.md](references/visuals.md) in this skill's own directory
   (not the working directory) before first building or updating the board in a
   session.
 - Update the course board when introducing a structural subskill, on level
   changes once it exists, and at checkpoints — not every turn.
+  Optionally save a snapshot copy (`snapshots/NN-<label>.html`) at level-ups
+  and checkpoints.
 - **No spoilers:** Never show the answer, target diagram, or worked-example
   clone for an open question on the board.
 

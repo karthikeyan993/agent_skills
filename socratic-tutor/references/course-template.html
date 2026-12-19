@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Socratic tutor course board for TOPIC.">
+<title>TOPIC — Course Companion</title>
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  socratic-tutor · course board · editorial book template (v5)
+  ════════════════════════════════════════════════════════════════════════
+  A self-contained, offline course page set like a printed monograph.
+  Copy this file to course.html and replace the UPPERCASE placeholders.
+  Spec, rationale and update rules: references/visuals.md (Template B).
+
+  HARD RULES
+  · Zero network: no <script src>, no webfonts, no CDN diagrams. Figures
+    are hand-written inline SVG using the .fig vocabulary below.
+  · Gaze-and-read: everything unlocked lies open. No <details>, tabs,
+    accordions, modals, "expand" buttons, or zoom toolbars.
+  · Anti-slop: no coloured left-border stripes, gradients, KPI stat cards,
+    pills/badges, box shadows, nested card borders, or dotted grids.
+    Separation comes from whitespace, hairline rules and type alone.
+  · One accent (--accent) for chapter labels, numerals, earned pips and
+    link hover. Never for body text or large fills.
+  · No spoilers: a concept under an open check shows only the quiet
+    .locked line; never its answer, target diagram, or a renamed clone.
+
+  ANATOMY (keep this order)
+    runhead     · title + text-only theme switch
+    masthead    · kicker, title, byline, standfirst, status line,
+                  hairline progress bar (fill = overall %, tick = phase target)
+    contents    · one line per section
+    ledger      · booktabs table: idx, subskill, chapters, pips + n/5, status
+    chapter(s)  · opener, prose (66ch), wide figure + caption, worked
+                  example, note/pitfall, further reading, open-check line
+    to come     · locked chapters + lab log as quiet hairline lists
+    appendix    · optional reference tables
+    colophon    · type note, update date, snapshot links (snapshots/NN-*.html)
+-->
+<style>
+  /* ── Tokens ─────────────────────────────────────────────────────────
+     One paper, one ink family, hairline rules, ONE accent. Nothing else.
+     Light is the default; dark follows the OS unless the reader picks a
+     theme in the running head (stored in localStorage, JS optional).   */
+  :root {
+    color-scheme: light dark;
+    --paper:       #faf8f3;   /* warm uncoated book paper            */
+    --paper-2:     #f2eee5;   /* code wells, faint figure fields     */
+    --ink:         #1c1b18;   /* body text, headings                 */
+    --ink-2:       #5c5850;   /* secondary text, captions            */
+    --ink-3:       #8c8579;   /* tertiary: empty pips, faint marks   */
+    --rule:        #ddd7cb;   /* hairline rules                      */
+    --rule-strong: #bdb5a6;   /* table heads, progress track         */
+    --accent:      #9e3a28;   /* muted Venetian red — use sparingly  */
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+             Charter, "Bitstream Charter", Georgia, serif;
+    --mono:  ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 66ch;          /* prose column                        */
+    --wide:    880px;         /* figures, ledgers, gulf grid         */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
+      --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #141311; --paper-2: #1c1b18; --ink: #e8e4dc; --ink-2: #a9a297;
+    --ink-3: #78726a; --rule: #302d28; --rule-strong: #4a463f; --accent: #d4876b;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+
+  /* ── Base ───────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(1.0625rem, 0.96rem + 0.36vw, 1.1875rem);
+    line-height: 1.7;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    hanging-punctuation: first;
+  }
+  ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--rule-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  a:hover, a:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+  :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+  p { margin: 0 0 1.05em; }
+  em, i { font-style: italic; }
+  strong { font-weight: 600; }
+  .sc {                                 /* small caps for labels & metadata */
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.07em;
+  }
+  .muted { color: var(--ink-2); }
+  .num { font-variant-numeric: lining-nums tabular-nums; }
+  code, pre, kbd { font-family: var(--mono); }
+  code { font-size: 0.86em; padding: 0.06em 0.28em; background: var(--paper-2); border-radius: 2px; }
+  pre {
+    margin: 1.4rem 0 1.6rem;
+    padding: 1.05rem 1.25rem;
+    background: var(--paper-2);
+    border-radius: 2px;
+    overflow-x: auto;
+    font-size: 0.8em;
+    line-height: 1.62;
+    font-variant-numeric: lining-nums tabular-nums;
+    tab-size: 4;
+  }
+  pre code { padding: 0; background: none; font-size: 1em; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* ── Page grid: prose sits in a 66ch measure; .wide breaks out to
+        ~880px like Tufte's full-width figures.                       */
+  .page {
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(1.25rem, 1fr)
+      [wide-start] minmax(0, calc((var(--wide) - var(--measure)) / 2))
+      [text-start] min(var(--measure), 100% - 2.5rem) [text-end]
+      minmax(0, calc((var(--wide) - var(--measure)) / 2)) [wide-end]
+      minmax(1.25rem, 1fr) [full-end];
+    padding-bottom: 5rem;
+  }
+  .page > * { grid-column: text; min-width: 0; }
+  .page > .wide { grid-column: wide; }
+
+  /* ── Running head ──────────────────────────────────────────────── */
+  .runhead {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.15rem 0 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.82rem; color: var(--ink-2);
+  }
+  .runhead a { text-decoration: none; }
+  .theme {
+    white-space: nowrap;
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+    font-variant-caps: all-small-caps; letter-spacing: 0.07em;
+  }
+  .theme:hover { color: var(--accent); }
+
+  /* ── Masthead ──────────────────────────────────────────────────── */
+  .masthead { margin-top: clamp(3.5rem, 9vw, 6.5rem); }
+  .kicker { color: var(--ink-2); font-size: 0.86rem; margin: 0 0 0.9rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.45rem, 1.55rem + 3.4vw, 3.55rem);
+    line-height: 1.06;
+    font-weight: 400;
+    letter-spacing: -0.014em;
+    font-variant-numeric: lining-nums;
+  }
+  .byline { margin: 0.7rem 0 1.9rem; font-style: italic; color: var(--ink-2); font-size: 1.08em; }
+  .standfirst { font-size: 1.08em; line-height: 1.6; margin-bottom: 2.2rem; }
+  .status { font-size: 0.86rem; color: var(--ink-2); margin: 0 0 0.85rem; line-height: 1.6; }
+  .status b { color: var(--ink); font-weight: 400; }
+
+  /* hairline progress bar with a quiet phase-target tick */
+  .progress { position: relative; height: 2.2rem; margin: 0 0 0.25rem; }
+  .progress .track { position: absolute; left: 0; right: 0; top: 0.5rem; height: 1px; background: var(--rule-strong); }
+  .progress .fill  { position: absolute; left: 0; top: calc(0.5rem - 0.5px); height: 2px; background: var(--accent); }
+  .progress .tick  { position: absolute; top: calc(0.5rem - 4px); width: 1px; height: 9px; background: var(--ink-2); }
+  .progress .tick-label {
+    position: absolute; top: 0.95rem; transform: translateX(-50%);
+    font-size: 0.72rem; color: var(--ink-2); white-space: nowrap;
+  }
+
+  /* ── Contents ──────────────────────────────────────────────────── */
+  .contents { margin-top: 3.4rem; }
+  .contents h2 { font-size: 0.86rem; font-weight: 400; color: var(--ink-2); margin: 0 0 0.6rem; }
+  .contents ol { list-style: none; margin: 0; padding: 0; }
+  .contents li {
+    display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0 0.6rem;
+    padding: 0.32rem 0; align-items: baseline;
+  }
+  .contents .no { color: var(--accent); font-style: italic; }
+  .contents .pg { color: var(--ink-2); font-size: 0.82rem; }
+  .contents a { text-decoration: none; }
+
+  /* ── Section openers ───────────────────────────────────────────── */
+  hr.break { border: 0; height: 1px; width: 4.5rem; margin: 5.5rem auto 0; background: var(--rule-strong); }
+  .opener { margin-top: 4.5rem; margin-bottom: 1.9rem; }
+  .opener .label { color: var(--accent); font-size: 0.9rem; margin: 0 0 0.55rem; }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.3rem);
+    line-height: 1.15; font-weight: 400; letter-spacing: -0.008em;
+  }
+  .opener .sub { margin: 0.6rem 0 0; font-style: italic; color: var(--ink-2); }
+  h3 { font-size: 1.22rem; line-height: 1.3; font-weight: 400; margin: 2.4rem 0 0.7rem; }
+  h4 { font-size: 0.86rem; font-weight: 400; color: var(--ink-2); margin: 2rem 0 0.4rem; }
+  .lead-in { font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
+
+  /* ── Notes & pitfalls: set like a book's indented aside — a small-caps
+        run-in label, indented both sides, NO borders, NO stripes.      */
+  .note { margin: 2rem 2em 2.2rem; font-size: 0.93em; line-height: 1.66; }
+  .note .note-label { color: var(--accent); margin-right: 0.35em; }
+  @media (max-width: 560px) { .note { margin-inline: 1em; } }
+
+  /* ── Figures ───────────────────────────────────────────────────── */
+  figure.fig { margin: 3.4rem 0 3.6rem; }
+  .fig .art { overflow-x: auto; }
+  .fig svg { display: block; width: 100%; height: auto; min-width: 560px; max-width: var(--wide); margin: 0 auto; }
+  .fig figcaption {
+    max-width: var(--measure); margin: 1.4rem auto 0;
+    font-size: 0.86em; line-height: 1.55; color: var(--ink-2);
+  }
+  .fig figcaption .fig-no { color: var(--ink); margin-right: 0.45em; }
+  .fig figcaption i { color: var(--ink-2); }
+
+  /* SVG vocabulary — thin editorial strokes, book type, quiet fills */
+  .fig svg text { font-family: var(--serif); fill: var(--ink); font-variant-numeric: lining-nums; }
+  .fig .t-name { font-size: 20px; }
+  .fig .t-cap  { font-size: 12px; letter-spacing: 0.16em; }
+  .fig .t-sub  { font-size: 14px; font-style: italic; fill: var(--ink-2); }
+  .fig .t-faint{ font-size: 13px; font-style: italic; fill: var(--ink-2); }
+  .fig .t-num  { font-size: 19px; font-style: italic; fill: var(--accent); }
+  .fig .ln     { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-linecap: round; }
+  .fig .ln-ink { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+  .fig .node   { fill: var(--ink); }
+  .fig .node-o { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
+  .fig .field  { fill: var(--paper-2); }
+  .fig .head   { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── Three-column reading grid (hairline-divided, no cards) ─────── */
+  .columns {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0.5rem 0 1rem;
+    border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+    font-size: 0.9em; line-height: 1.62;
+    hyphens: auto; -webkit-hyphens: auto;
+  }
+  .columns > section { padding: 1.4rem 1.5rem 1.5rem; }
+  .columns > section + section { border-left: 1px solid var(--rule); }
+  .columns > section:first-child { padding-left: 0; }
+  .columns > section:last-child  { padding-right: 0; }
+  .columns .col-no { font-style: italic; color: var(--accent); font-size: 1.25rem; line-height: 1; margin: 0 0 0.6rem; }
+  .columns .between { color: var(--ink-2); font-size: 0.86rem; margin: 0; }
+  .columns h3 { margin: 0.15rem 0 0.85rem; font-size: 1.28rem; }
+  .columns p { margin-bottom: 0.85em; }
+  .columns .eg em:first-child, .columns .bridge .sc { color: var(--ink); }
+  .columns .bridge { margin: 0; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .columns { grid-template-columns: 1fr; font-size: 0.95em; }
+    .columns > section { padding: 1.4rem 0; }
+    .columns > section + section { border-left: 0; border-top: 1px solid var(--rule); }
+  }
+
+  /* ── Ledgers (booktabs: heavy top & bottom rule, hairline rows) ─── */
+  .ledger-wrap { overflow-x: auto; margin: 0.4rem 0 0.6rem; }
+  table.ledger {
+    width: 100%; min-width: 560px; border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+    border-top: 1.25px solid var(--ink); border-bottom: 1.25px solid var(--ink);
+  }
+  .ledger caption { caption-side: bottom; text-align: left; padding-top: 0.8rem; font-size: 0.82rem; color: var(--ink-2); font-style: italic; }
+  .ledger th, .ledger td { text-align: left; vertical-align: baseline; padding: 0.68rem 1rem 0.68rem 0; }
+  .ledger th:last-child, .ledger td:last-child { padding-right: 0; }
+  .ledger thead th {
+    font-weight: 400; color: var(--ink-2); font-size: 0.82rem;
+    font-variant-caps: all-small-caps; letter-spacing: 0.08em;
+    border-bottom: 0.75px solid var(--rule-strong); padding-top: 0.6rem; padding-bottom: 0.5rem;
+  }
+  .ledger tbody tr + tr > * { border-top: 1px solid var(--rule); }
+  .ledger tbody th { font-weight: 400; }
+  .ledger .idx { width: 2rem; color: var(--ink-2); font-style: italic; font-variant-numeric: oldstyle-nums; }
+  .ledger .right { text-align: right; }
+  .ledger .group > * {
+    padding-top: 1.35rem; padding-bottom: 0.35rem; color: var(--ink-2); font-size: 0.82rem;
+    font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-weight: 400;
+    border-top: 0.75px solid var(--rule-strong) !important;
+  }
+  .ledger tbody .group:first-child > * { border-top: 0 !important; padding-top: 0.8rem; }
+  .ledger .later > * { color: var(--ink-2); }
+  .ledger .state { font-style: italic; color: var(--ink-2); }
+
+  /* mastery pips: earned = filled accent; phase target = darker ring */
+  .pips { display: inline-flex; gap: 0.3em; vertical-align: 0.05em; margin-right: 0.6em; }
+  .pips i {
+    display: block; width: 0.5em; height: 0.5em; border-radius: 50%;
+    border: 1px solid var(--rule-strong);
+  }
+  .pips i.t  { border-color: var(--ink-2); }
+  .pips i.on { background: var(--accent); border-color: var(--accent); }
+  .pips.none i { border-style: dotted; border-color: var(--ink-3); }
+
+  /* appendix ledger is smaller and denser */
+  .ledger.small { font-size: 0.86em; }
+  .ledger.small td, .ledger.small th { padding-top: 0.58rem; padding-bottom: 0.58rem; }
+  .ledger .desc { color: var(--ink-2); }
+  .ledger .skip { display: block; font-size: 0.92em; font-style: italic; color: var(--ink-2); margin-top: 0.12rem; }
+  .ledger .strat { font-variant-caps: all-small-caps; letter-spacing: 0.07em; color: var(--ink-2); white-space: nowrap; }
+  .ledger .lab { font-family: var(--mono); font-size: 0.86em; color: var(--ink-2); white-space: nowrap; }
+
+  /* ── Quiet lists: upcoming chapters, lab log, references ─────────── */
+  .plain { list-style: none; padding: 0; margin: 0.6rem 0 1.4rem; }
+  .plain li {
+    display: grid; grid-template-columns: 8.4rem 1fr auto; gap: 0 1rem; align-items: baseline;
+    padding: 0.5rem 0; border-top: 1px solid var(--rule);
+  }
+  .plain li:last-child { border-bottom: 1px solid var(--rule); }
+  .plain .k { color: var(--ink-2); font-size: 0.86rem; white-space: nowrap; }
+  .plain .r { color: var(--ink-2); font-size: 0.86rem; font-style: italic; text-align: right; }
+  .plain code { background: none; padding: 0; color: var(--ink-2); }
+  @media (max-width: 560px) {
+    .plain li { grid-template-columns: 1fr; }
+    .plain .r { text-align: left; }
+  }
+  .locked { font-style: italic; color: var(--ink-2); }
+  .refs { font-size: 0.93em; }
+  .refs .sc { color: var(--ink-2); margin-right: 0.35em; }
+
+  /* ── Colophon ──────────────────────────────────────────────────── */
+  .colophon { margin-top: 6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); font-size: 0.86rem; line-height: 1.65; color: var(--ink-2); }
+  .colophon h2 { font-size: 0.86rem; font-weight: 400; margin: 0 0 0.5rem; color: var(--ink-2); }
+  .colophon p { margin-bottom: 0.7em; }
+
+  @media print {
+    :root { --paper: #fff; }
+    .theme { display: none; }
+    .fig svg { min-width: 0; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- RUNNING HEAD — the theme button stays hidden until JS runs -->
+  <header class="runhead wide">
+    <a href="#top" class="sc">TOPIC · a course companion</a>
+    <button type="button" class="theme" data-theme-toggle hidden>Theme: auto</button>
+  </header>
+
+  <!-- MASTHEAD — status line and progress bar must match chat exactly.
+       Progress: .fill width = overall %; .tick at the phase target
+       (Phase 1 → 40%, Phase 2 → 60%, Phase 3 → 80%). -->
+  <header class="masthead" id="top">
+    <p class="kicker sc">A course companion</p>
+    <h1>TOPIC</h1>
+    <p class="byline">after SOURCE, by AUTHOR</p>
+    <p class="standfirst">One or two sentences on what this page is. Each chapter opens here once it has been taught in chat; nothing is hidden behind a click.</p>
+    <p class="status"><span class="sc">Phase</span> <b>1 · Foundations</b>, target <b class="num">2/5</b> &ensp;·&ensp; <span class="sc">Overall mastery</span> <b class="num">20%</b> &ensp;·&ensp; <span class="sc">Updated</span> <b>DD Month YYYY</b></p>
+    <div class="progress" role="progressbar" aria-label="Overall mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-valuetext="20 percent; Phase 1 target is 40 percent">
+      <span class="track"></span>
+      <span class="fill" style="width:20%"></span>
+      <span class="tick" style="left:40%"></span>
+      <span class="tick-label sc" style="left:40%">phase 1 target</span>
+    </div>
+  </header>
+
+  <nav class="contents" aria-labelledby="contents-h">
+    <h2 id="contents-h" class="sc">Contents</h2>
+    <ol>
+      <li><span class="no">§</span><a href="#ledger">The skill ledger</a><span class="pg sc">N subskills</span></li>
+      <li><span class="no">1</span><a href="#ch1">CHAPTER ONE TITLE</a><span class="pg sc">open</span></li>
+      <li><span class="no">2</span><a href="#ahead">Chapters to come</a><span class="pg sc">locked</span></li>
+      <li><span class="no">A</span><a href="#appendix">Appendix</a><span class="pg sc">reference</span></li>
+    </ol>
+  </nav>
+
+  <!-- ═══ SKILL LEDGER ═══
+       Pips: <i class="on"> earned · <i class="t"> phase-target ring · <i> empty.
+       Phase 2 rows: class="later" and <span class="pips none">.
+       Status is plain italic text — never a pill. Allowed wording:
+       target met · in progress · parked: <blocker> · untested · joins in Phase 2.
+       Do not add "current focus" markers; they go stale between updates. -->
+  <hr class="break">
+  <header class="opener" id="ledger">
+    <p class="label sc">The skill ledger</p>
+    <h2>Where each subskill stands</h2>
+    <p class="sub">Breadth first: every subskill rises to the phase target together.</p>
+  </header>
+  <div class="ledger-wrap wide" tabindex="0" role="region" aria-labelledby="ledger-cap">
+    <table class="ledger">
+      <caption id="ledger-cap">Filled pips mark levels earned; darker rings mark the phase target. Levels run 0 unaware · 1 first grasp · 2 can follow along · 3 can do with help · 4 independent · 5 can teach it.</caption>
+      <thead>
+        <tr><th scope="col" class="idx"><span class="visually-hidden">No.</span></th><th scope="col">Subskill</th><th scope="col">Source</th><th scope="col">Level</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr class="group"><th scope="rowgroup" colspan="5">Phase 1 · Foundations — each to 2/5</th></tr>
+        <tr><td class="idx">1</td><th scope="row">Subskill A</th><td class="num">ch. 1</td><td><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="num">2/5</span></td><td class="state">target met</td></tr>
+        <tr><td class="idx">2</td><th scope="row">Subskill B</th><td class="num">ch. 2</td><td><span class="pips" aria-hidden="true"><i class="on"></i><i class="t"></i><i></i><i></i><i></i></span><span class="num">1/5</span></td><td class="state">in progress</td></tr>
+        <tr><td class="idx">3</td><th scope="row">Subskill C</th><td class="num">ch. 3</td><td><span class="pips" aria-hidden="true"><i class="on"></i><i class="t"></i><i></i><i></i><i></i></span><span class="num">1/5</span></td><td class="state">parked: SHORT BLOCKER</td></tr>
+        <tr><td class="idx">4</td><th scope="row">Subskill D</th><td class="num">ch. 4</td><td><span class="pips" aria-hidden="true"><i class="on"></i><i class="t"></i><i></i><i></i><i></i></span><span class="num">1/5</span></td><td class="state">untested</td></tr>
+        <tr class="group"><th scope="rowgroup" colspan="5">Joining in Phase 2</th></tr>
+        <tr class="later"><td class="idx">–</td><th scope="row">Advanced subskill E</th><td class="num">ch. 9</td><td><span class="pips none" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="num">—</span></td><td class="state">joins in Phase 2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ CHAPTER (one per unlocked subskill) ═══
+       Prose stays in the 66ch measure. Open with a small-caps run-in.
+       Mental model ≤ ~150 words; everything stays open on the page. -->
+  <hr class="break">
+  <header class="opener" id="ch1">
+    <p class="label sc">Chapter one</p>
+    <h2>CHAPTER ONE TITLE</h2>
+    <p class="sub">After SOURCE SECTION · Foundations</p>
+  </header>
+
+  <p><span class="lead-in">The mental model</span> in two to four calm sentences, anchored to the learner’s background. Use <em>italic</em> for terms being defined and <code>code</code> for identifiers.</p>
+  <p>A second paragraph if the idea needs one. Keep paragraphs short and let the whitespace do the separating.</p>
+
+  <!-- FIGURE — inline SVG only. viewBox width 880; ≤ 8 primary nodes.
+       Vocabulary (styled by the page, so light/dark just work):
+         text: .t-name (20px label) .t-cap (UPPERCASE 12px, tracked)
+               .t-sub (14px italic, secondary) .t-faint (13px italic edge label)
+               .t-num (accent italic numeral)
+         marks: .ln (1.25px secondary stroke) .ln-ink (1.4px ink stroke)
+                .node (filled dot) .node-o (open dot) .field (paper-2 fill)
+                .head (arrowhead chevron inside a <marker>)
+       No boxes around every label, no rounded flowchart pills, no drop
+       shadows. Give each figure unique marker/title ids. -->
+  <figure class="fig wide" aria-labelledby="fig11-cap">
+    <div class="art">
+        <svg viewBox="0 0 880 210" role="img" aria-labelledby="tpl-fig-title tpl-fig-desc">
+          <title id="tpl-fig-title">FIGURE TITLE</title>
+          <desc id="tpl-fig-desc">One or two sentences a screen reader can use in place of the picture.</desc>
+          <defs>
+            <marker id="tpl-head" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head" d="M1.5 1.6 L8.6 5 L1.5 8.4"/>
+            </marker>
+          </defs>
+          <rect class="field" x="320" y="38" width="240" height="124" rx="2"/>
+          <path class="ln" d="M186 100 L424 100" marker-end="url(#tpl-head)"/>
+          <path class="ln" d="M456 100 L694 100" marker-end="url(#tpl-head)"/>
+          <circle class="node-o" cx="170" cy="100" r="5"/>
+          <circle class="node"   cx="440" cy="100" r="5"/>
+          <circle class="node-o" cx="710" cy="100" r="5"/>
+          <text class="t-num"  x="170" y="42" text-anchor="middle">1</text>
+          <text class="t-cap"  x="170" y="70" text-anchor="middle">STAGE ONE</text>
+          <text class="t-sub"  x="170" y="136" text-anchor="middle">what enters</text>
+          <text class="t-num"  x="440" y="42" text-anchor="middle">2</text>
+          <text class="t-cap"  x="440" y="70" text-anchor="middle">STAGE TWO</text>
+          <text class="t-sub"  x="440" y="136" text-anchor="middle">the one idea to notice</text>
+          <text class="t-num"  x="710" y="42" text-anchor="middle">3</text>
+          <text class="t-cap"  x="710" y="70" text-anchor="middle">STAGE THREE</text>
+          <text class="t-sub"  x="710" y="136" text-anchor="middle">what leaves</text>
+          <text class="t-faint" x="305" y="88" text-anchor="middle">edge label, italic</text>
+        </svg>
+    </div>
+    <figcaption id="fig11-cap"><span class="fig-no sc">Figure 1.1</span><i>Short italic title.</i> One plain sentence on how to read the figure.</figcaption>
+  </figure>
+
+  <!-- WORKED EXAMPLE — concrete, and never a renamed clone of an open check. -->
+  <h4 class="sc">Worked example</h4>
+  <p>One sentence setting up the example.</p>
+<pre><code>// a small, runnable example
+result = transform(input)</code></pre>
+  <p>What the trace or output shows, in a sentence or two.</p>
+
+  <!-- NOTE / PITFALL — indented aside with a small-caps run-in label.
+       No border, no background, no stripe. -->
+  <aside class="note" aria-label="Pitfall">
+    <p><span class="note-label sc">Pitfall</span>State the trap plainly, then the idiomatic pattern that avoids it.</p>
+  </aside>
+
+  <!-- FURTHER READING — real titles and sections only; never invent URLs. -->
+  <p class="refs"><span class="sc">Further reading</span><i>BOOK OR DOC TITLE</i>, SECTION. One line on why it is worth the time.</p>
+
+  <!-- OPEN CHECK — while a check on this chapter is pending in chat. -->
+  <p class="locked">A check on this chapter is open in chat. Notes from it will be set here once you have answered.</p>
+
+  <!-- ═══ CHAPTERS TO COME (locked, spoiler-free) ═══ -->
+  <hr class="break">
+  <header class="opener" id="ahead">
+    <p class="label sc">Chapters to come</p>
+    <h2>Still ahead</h2>
+    <p class="sub">Each chapter opens here once it has been taught in chat.</p>
+  </header>
+  <ol class="plain">
+    <li><span class="k sc">Chapter two</span><span>Subskill B</span><span class="r">ch. 2</span></li>
+    <li><span class="k sc">Phase 2</span><span>Advanced subskill E</span><span class="r">ch. 9</span></li>
+  </ol>
+
+  <!-- ═══ APPENDIX (optional reference tables, same booktabs ledger) ═══ -->
+  <hr class="break">
+  <header class="opener" id="appendix">
+    <p class="label sc">Appendix A</p>
+    <h2>APPENDIX TITLE</h2>
+  </header>
+  <div class="ledger-wrap wide" tabindex="0" role="region" aria-label="APPENDIX TITLE">
+    <table class="ledger small">
+      <thead><tr><th scope="col" class="idx">Ch.</th><th scope="col">Focus</th><th scope="col">Strategy</th><th scope="col" class="right">Min.</th></tr></thead>
+      <tbody>
+        <tr><td class="idx num">1</td><th scope="row"><span class="ttl">Title.</span> <span class="desc">What matters in it.</span><span class="skip">What to skim past.</span></th><td class="strat">read</td><td class="num right">8</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ COLOPHON ═══ Snapshots: copy course.html to snapshots/NN-label.html
+       at level-ups and checkpoints, and list each one here. -->
+  <footer class="colophon">
+    <h2 class="sc">Colophon</h2>
+    <p>Set in Iowan Old Style, falling back to Palatino, Charter or Georgia. Figures are drawn as inline SVG; the page loads nothing from the network and reads the same offline. Notes for an idea appear only after its check in chat. Updated DD Month YYYY.</p>
+    <p><span class="sc">Snapshots</span>&ensp;<a href="snapshots/00-start.html">00 · Start of the course</a>, DD Month YYYY</p>
+  </footer>
+
+</div>
+<script>
+  /* Text-only theme switch: auto → light → dark → auto. Progressive
+     enhancement — without JS the page simply follows the OS setting. */
+  (function () {
+    var KEY = "socratic-tutor-theme", root = document.documentElement;
+    var btn = document.querySelector("[data-theme-toggle]");
+    function apply(v) {
+      if (v === "light" || v === "dark") root.setAttribute("data-theme", v);
+      else root.removeAttribute("data-theme");
+      if (btn) btn.textContent = "Theme: " + (v || "auto");
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    apply(saved);
+    if (!btn) return;
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      var cur = root.getAttribute("data-theme");
+      var next = cur === null ? "light" : cur === "light" ? "dark" : null;
+      try { next ? localStorage.setItem(KEY, next) : localStorage.removeItem(KEY); } catch (e) {}
+      apply(next);
+    });
+  })();
+</script>
+</body>
+</html>
